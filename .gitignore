@@ -1,0 +1,2 @@
+packaging/launcher/payload/*
+!packaging/launcher/payload/.keep
