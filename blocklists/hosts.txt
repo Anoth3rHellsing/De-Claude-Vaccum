@@ -1,0 +1,4 @@
+0.0.0.0 s-cdn.anthropic.com
+0.0.0.0 b-0.hexagon-cdn.com
+0.0.0.0 hexagon-cdn.com
+0.0.0.0 hexagon-analytics.com

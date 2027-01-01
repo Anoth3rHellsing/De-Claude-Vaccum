@@ -1,0 +1,4 @@
+s-cdn.anthropic.com
+b-0.hexagon-cdn.com
+hexagon-cdn.com
+hexagon-analytics.com
