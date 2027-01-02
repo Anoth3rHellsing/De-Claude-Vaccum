@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-const release = "1.3.0"
+const release = "1.4.0"
 
 var validVersion = regexp.MustCompile(`^\d{1,6}\.\d{1,6}\.\d{1,6}(\.\d{1,6})?$`)
 

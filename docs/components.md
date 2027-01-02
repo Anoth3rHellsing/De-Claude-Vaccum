@@ -1,6 +1,6 @@
 # Components, detection and removal
 
-[Extended scanner v1.3.0 · Escáner ampliado](extended.md) — The historical research below is separate from local observations. / Esta investigación histórica es independiente de los hallazgos locales.
+[Extended scanner v1.4.0 · Escáner ampliado](extended.md) — The historical research below is separate from local observations. / Esta investigación histórica es independiente de los hallazgos locales.
 
 ## Summary
 

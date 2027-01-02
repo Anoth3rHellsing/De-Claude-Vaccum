@@ -1,6 +1,6 @@
 # Extended local evidence · Evidencia local ampliada
 
-[Download / Descargar](https://github.com/Anoth3rHellsing/De-Claude-Vaccum/releases/tag/v1.3.0) · [English](#english) · [Español](#español) · [Technical notes / Notas técnicas](#technical-notes--notas-técnicas)
+[Download / Descargar](https://github.com/Anoth3rHellsing/De-Claude-Vaccum/releases/tag/v1.4.0) · [English](#english) · [Español](#español) · [Technical notes / Notas técnicas](#technical-notes--notas-técnicas)
 
 ## English
 
@@ -17,7 +17,7 @@ chmod +x DeClaudeVaccum-Scan-darwin-arm64
 ./DeClaudeVaccum-Scan-darwin-arm64 -deep -lang en -out ./private-reports
 ```
 
-- Without `-deep` the executable checks application files and file metadata. Double-clicking uses this basic mode and the scan-report folder in your home directory. Use the terminal for advanced options.
+- Without `-deep` the executable checks application files and file metadata. Use `-lang both` for a basic scan. No arguments opens the [local GUI](gui.md) with optional removal controls.
 - `-deep` reads supported Claude Desktop cache metadata, selected application logs and settings, local storage, Claude Code telemetry files and local indicators. The program can encounter sensitive data in memory. It does not open chat histories as a data source, execute detected files, upload reports, start Claude, change logging, block traffic or clean up. No active probes.
 - Add `-observe 180` for three minutes of local process and TCP observations, `-browsers` to include supported Chromium caches or `-repos "D:\Projects"` for specific configuration names at that directory and its direct nonhidden project children. These options require `-deep`. They can be combined. Use only on systems and profiles you may inspect.
 - `-lang en` or `-lang es` selects one language. Default `both` generates two Markdown reports from the same snapshot. Choose a private, unsynced output folder. The terminal displays its path.
@@ -37,7 +37,7 @@ A Glistening Summit deadline is scheduling evidence. Even a fractional deadline 
 .\DeClaudeVaccum-Scan-windows-amd64.exe -deep -observe 180 -lang es -out .\informes-privados
 ```
 
-- Sin `-deep`, incluido el doble clic, se examinan archivos de aplicación y metadatos. El destino por defecto es scan-report dentro del perfil.
+- En consola, con `-lang both` sin `-deep`, se examinan archivos de aplicación y metadatos. El destino por defecto es scan-report dentro del perfil. Sin argumentos se abre la [interfaz local](gui.md) con controles opcionales de desinstalación.
 - `-deep` revisa metadatos de caché de Claude, almacenamiento local, registros y ajustes seleccionados, telemetría de Claude Code e indicadores locales. Puede procesar datos sensibles en memoria. No usa historiales de conversación como fuente, ejecuta archivos detectados, inicia Claude, envía informes, activa auditoría, borra archivos ni bloquea conexiones.
 - Añade `-observe 180` para tres minutos de observación pasiva, `-browsers` para cachés compatibles de Chromium o `-repos "D:\Proyectos"` para configuraciones concretas de esa carpeta y sus proyectos hijos directos no ocultos. Se pueden combinar y requieren `-deep`. Úsalo solo donde tengas autorización.
 - `-lang both` genera ambos informes a partir de las mismas observaciones. `-lang es` o `-lang en` elige uno. Guarda los resultados en una carpeta privada sin sincronización. La terminal indica la ruta.

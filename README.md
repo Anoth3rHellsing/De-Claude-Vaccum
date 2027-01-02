@@ -2,19 +2,25 @@
 
 ## Local evidence scanner · Escáner de evidencia local
 
-**[Download v1.3.0 / Descargar v1.3.0](https://github.com/Anoth3rHellsing/De-Claude-Vaccum/releases/tag/v1.3.0)** · [Guide EN/ES · Guía](docs/extended.md) · [Private custody log / Registro de custodia](docs/evidence.md#private-log-template--plantilla-privada)
+**[Download v1.4.0 / Descargar v1.4.0](https://github.com/Anoth3rHellsing/De-Claude-Vaccum/releases/tag/v1.4.0)** · [Guide EN/ES · Guía](docs/extended.md) · [Private custody log / Registro de custodia](docs/evidence.md#private-log-template--plantilla-privada)
 
-Windows and macOS, amd64 and arm64. Check SHA256SUMS before running. No administrator access required. From the download folder on Windows x64 / Windows y macOS, x64 y ARM64. Comprueba SHA256SUMS antes de ejecutar. No se necesitan permisos de administrador. Desde la carpeta de descarga en Windows x64:
+**[Local GUI, export, uninstall and firewall / Interfaz, exportación, desinstalación y firewall](docs/gui.md)**
+
+Open without arguments or with `-gui` for the bilingual local browser interface. For a basic CLI scan use `-lang both`. Only **Fire Claude from this computer** and the separate firewall undo control can change the installation or network settings. Read the [limits](docs/gui.md) before removal. The reports ZIP cannot restore app data.
+
+Abre sin argumentos o con `-gui` para usar la interfaz bilingüe en el navegador local. Para el análisis básico de consola usa `-lang both`. Solo **Fire Claude from this computer** y el control para deshacer el bloqueo cambian la instalación o la red. Lee los [límites](docs/gui.md) antes de continuar. El ZIP de informes no recupera los datos de la aplicación.
+
+Windows and macOS, amd64 and arm64. Check SHA256SUMS before running. Scanning needs no administrator rights. From the download folder on Windows x64 / Windows y macOS, x64 y ARM64. Comprueba SHA256SUMS antes de ejecutar. El análisis no requiere permisos de administrador. Desde la carpeta de descarga en Windows x64:
 
 ```powershell
 .\DeClaudeVaccum-Scan-windows-amd64.exe -deep -lang both -out .\private-reports
 ```
 
-**English.** The default executable checks installed bundles and metadata. Opt in with `-deep` for historical HTTP response metadata, Umber Finch indicators, Glistening Summit scheduling records, Sift field counts, telemetry and local threat indicators. Optional `-observe 180` samples TCP activity, `-browsers` adds supported Chromium caches and `-repos PATH` checks selected project settings. Review coverage warnings. A local trace alone cannot prove which person was affected or what was retained. Reports stay local. Do not post them publicly.
+**English.** The basic CLI scan checks installed bundles and metadata. Opt in with `-deep` for historical HTTP response metadata, Umber Finch indicators, Glistening Summit scheduling records, Sift field counts, telemetry and local threat indicators. Optional `-observe 180` samples TCP activity, `-browsers` adds supported Chromium caches and `-repos PATH` checks selected project settings. Review coverage warnings. A local trace alone cannot prove which person was affected or what was retained. Reports stay local. Do not post them publicly.
 
-**Español.** Por defecto el ejecutable comprueba archivos de aplicación y metadatos. Con `-deep` examina metadatos de respuestas HTTP, señales de Umber Finch, fechas de Glistening Summit, campos de Sift, telemetría e indicadores de amenazas. Opcionalmente, `-observe 180` toma muestras TCP, `-browsers` añade cachés de Chromium compatibles y `-repos RUTA` consulta ajustes de proyectos. Revisa los avisos de cobertura. Un rastro local aislado no acredita a quién afectó ni qué se conservó. Los informes son locales. No los publiques.
+**Español.** El análisis básico de consola comprueba archivos de aplicación y metadatos. Con `-deep` examina metadatos de respuestas HTTP, señales de Umber Finch, fechas de Glistening Summit, campos de Sift, telemetría e indicadores de amenazas. Opcionalmente, `-observe 180` toma muestras TCP, `-browsers` añade cachés de Chromium compatibles y `-repos RUTA` consulta ajustes de proyectos. Revisa los avisos de cobertura. Un rastro local aislado no acredita a quién afectó ni qué se conservó. Los informes son locales. No los publiques.
 
-### v1.3.0
+### Chromium blockfile · v1.3.0+
 
 **[Chromium blockfile · English and Spanish guide / Guía bilingüe](docs/blockfile.md)**
 
@@ -22,7 +28,7 @@ Windows and macOS, amd64 and arm64. Check SHA256SUMS before running. No administ
 - Usa `-deep -browsers` para las cachés locales de Chromium, incluidos los índices blockfile 2.0, 2.1 y 3.0. Usa `-blockfile RUTA` por separado para una copia existente. Si el acceso falla, se indica cobertura incompleta.
 
 - Markdown EN/ES, evidence.json, SHA256SUMS and, in deep mode, timeline.csv and source-hashes.txt. No raw titles, identifiers, full URLs or chat text in the reports. / Informes sin títulos, identificadores, URL completas ni texto de conversaciones.
-- SQLite and committed WAL frames reconstructed in RAM, LevelDB/Snappy and Simple cache metadata. Narrower MSIX data scope. No blocking, deletion or upload in the executable. / Análisis en memoria y alcance MSIX corregido. El ejecutable no bloquea, borra ni sube datos.
+- SQLite and committed WAL frames reconstructed in RAM, LevelDB/Snappy and Simple cache metadata. Narrower MSIX data scope. Scanning never blocks, removes or uploads. / Análisis en memoria y alcance MSIX corregido. El análisis no bloquea, borra ni sube datos.
 - [Build and test / Compilación y pruebas](docs/extended.md#build-and-test--compilar-y-probar) · [Source / Código](scanner) · [Dependency notices / Licencias](THIRD_PARTY_NOTICES.txt)
 
 ## Legacy scripts · Scripts clásicos

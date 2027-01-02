@@ -196,7 +196,19 @@ func main() {
 	repos := flag.String("repos", "", "Optional project parent directory / Carpeta de proyectos opcional")
 	version := flag.Bool("version", false, "Scanner version / Versión")
 	offline := flag.String("blockfile", "", "Only inspect an exported blockfile directory / Solo analizar una carpeta blockfile exportada")
+	gui := flag.Bool("gui", false, "Local interface / Interfaz local")
 	flag.Parse()
+	if len(os.Args) == 1 || *gui {
+		if len(os.Args) > 1 && (flag.NFlag() != 1 || flag.NArg() != 0) {
+			flag.Usage()
+			os.Exit(2)
+		}
+		if e := serveGUI(home); e != nil {
+			fmt.Fprintln(os.Stderr, e)
+			os.Exit(1)
+		}
+		return
+	}
 	if *offline != "" && (*deep || *observe != 0 || *repos != "" || *browsers) {
 		flag.Usage()
 		os.Exit(2)
@@ -219,36 +231,13 @@ func main() {
 			fmt.Fprintln(os.Stderr, "Choose an output outside the input / Elija un destino fuera de la carpeta de origen")
 			os.Exit(2)
 		}
-		d := newDetail()
-		d.Offline = true
-		r = result{Tool: release, Platform: runtime.GOOS + "/" + runtime.GOARCH, UTC: time.Now().UTC().Format(time.RFC3339), Extended: d}
-		d.blockfile(*offline, "browser-export")
-		d.finish()
-		for _, n := range d.Gaps {
-			r.Skipped += n
-		}
+		r = exportedCache(*offline)
 	} else {
 		r = scan(home)
 	}
 	if *deep {
 		fmt.Fprintln(os.Stderr, "Extended local review / Revisión local ampliada…")
-		d := newDetail()
-		local, roam := os.Getenv("LOCALAPPDATA"), os.Getenv("APPDATA")
-		mac := runtime.GOOS == "darwin"
-		d.desktop(home, local, roam, mac)
-		d.indicators(home, local, roam, *repos)
-		if *browsers {
-			d.browsers(home, local, mac)
-		}
-		if *observe > 0 {
-			fmt.Fprintf(os.Stderr, "TCP · %d s\n", *observe)
-		}
-		d.system(*observe)
-		d.finish()
-		for _, n := range d.Gaps {
-			r.Skipped += n
-		}
-		r.Extended = d
+		extend(&r, home, *repos, *browsers, *observe)
 	}
 	if os.MkdirAll(*out, 0700) != nil {
 		fmt.Fprintln(os.Stderr, "Output unavailable / Destino no disponible")
@@ -263,4 +252,36 @@ func main() {
 	if r.status() == "INCOMPLETE" {
 		os.Exit(3)
 	}
+}
+
+func extend(r *result, home, repos string, browsers bool, observe int) {
+	d := newDetail()
+	local, roam := os.Getenv("LOCALAPPDATA"), os.Getenv("APPDATA")
+	mac := runtime.GOOS == "darwin"
+	d.desktop(home, local, roam, mac)
+	d.indicators(home, local, roam, repos)
+	if browsers {
+		d.browsers(home, local, mac)
+	}
+	if observe > 0 {
+		fmt.Fprintf(os.Stderr, "TCP · %d s\n", observe)
+	}
+	d.system(observe)
+	d.finish()
+	for _, n := range d.Gaps {
+		r.Skipped += n
+	}
+	r.Extended = d
+}
+
+func exportedCache(folder string) result {
+	d := newDetail()
+	d.Offline = true
+	r := result{Tool: release, Platform: runtime.GOOS + "/" + runtime.GOARCH, UTC: time.Now().UTC().Format(time.RFC3339), Extended: d}
+	d.blockfile(folder, "browser-export")
+	d.finish()
+	for _, n := range d.Gaps {
+		r.Skipped += n
+	}
+	return r
 }

@@ -1,0 +1,16 @@
+*{box-sizing:border-box}body{margin:0;background:#101716;color:#f3f6f1;font:16px/1.55 system-ui,sans-serif;display:flex;min-height:100vh;--mint:#95e6c1;--line:#33443f}
+aside{width:252px;flex-shrink:0;display:flex;flex-direction:column;gap:60px;padding:40px 20px;background:#16201e;border-right:1px solid var(--line)}
+strong{display:flex;align-items:center;line-height:1.05;gap:14px;font-size:20px;padding-left:14px}svg{width:38px;color:var(--mint)}
+nav,footer{display:grid;gap:8px}footer{margin-top:auto}footer span{color:#97b1a8;padding:12px}
+main{width:min(900px,100% - 252px);padding:44px clamp(24px,6vw,92px);margin:0 auto}
+header{display:flex;justify-content:space-between;color:var(--mint);font:600 12px monospace;letter-spacing:.1em;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:42px}
+h1{font-size:clamp(32px,4vw,48px);letter-spacing:-.045em;line-height:1.12;margin:0 0 24px}h2{margin:0 0 20px;font-size:20px}
+p{color:#b1c3bc;margin:10px 0 22px}article,pre,output:not(:empty){border:1px solid var(--line);background:#192522;border-radius:16px;padding:24px;margin:24px 0}
+label,.row{display:flex;gap:12px;align-items:center;margin:14px 0}.row{flex-wrap:wrap}label{font-weight:600}
+input[type=checkbox]{accent-color:var(--mint);width:20px;height:20px;flex-shrink:0}
+button,select,#phrase{border:1px solid #435851;border-radius:10px;color:inherit;font:600 15px system-ui;padding:12px 16px;background:#22332f;max-width:100%}
+button,summary{cursor:pointer}aside button{background:none;text-align:left;border-color:transparent;color:#bccdc7}button.active,button:hover{background:#2c423b;color:var(--mint)}
+.primary,#apply{background:var(--mint);color:#0e3023;border:none;padding:15px 22px}button:hover{filter:brightness(1.1)}button:disabled{opacity:.45;cursor:default}
+.danger{border-color:#855344}.danger h2,#fire h1,.bad{color:#ffac91}#apply{background:#ffac91;color:#401c12;margin:8px 0}
+details{margin:18px 0}pre,output{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 Consolas,monospace}pre{max-height:60vh;overflow:auto}output{display:block;color:var(--mint);position:sticky;bottom:12px;max-height:40vh;overflow:auto}
+@media(max-width:760px){body{display:block}aside,main{width:100%;padding:18px;gap:16px}nav,footer{display:flex;flex-wrap:wrap}aside button{padding:8px}header{margin-bottom:24px}article{padding:15px}}

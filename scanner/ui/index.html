@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>De-Claude-Vaccum</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body>
+<aside>
+<strong><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="currentColor" d="M20 1 38 8V21Q37 34 20 43Q3 34 2 21V8Z"/><path fill="none" stroke="#152420" stroke-width="4" d="m11 21 6 6 12-13"/></svg>De-Claude<br>Vaccum</strong>
+<nav><button data-page="scan" data-t="Análisis|Scan"></button><button data-page="reports" data-t="Informes|Reports"></button><button data-page="fire" data-t="Desinstalar y bloquear|Remove & block"></button></nav>
+<footer><span id="version"></span><button id="lang">English</button><button id="exit" data-t="Cerrar sesión|End session"></button></footer>
+</aside>
+<main><header><span data-t="●  SESIÓN LOCAL|●  LOCAL SESSION"></span><span>127.0.0.1</span></header>
+<section id="scan">
+<h1 data-t="Análisis del equipo|Device scan"></h1>
+<p data-t="Busca rastros de Claude sin modificar la instalación. Un indicio local no demuestra que se hayan enviado datos.|Check for traces of Claude without changing the installation. Local traces alone cannot establish a transfer."></p>
+<article>
+<h2 data-t="Alcance|Scope"></h2>
+<label><input id="deep" type="checkbox" checked><span data-t="Análisis ampliado|Extended scan"></span></label>
+<p data-t="Incluye Umber Finch, Glistening Summit, Sift, telemetría y cachés de Claude.|Includes Umber Finch, Glistening Summit, Sift, telemetry and Claude caches."></p>
+<label><input id="browsers" type="checkbox"><span data-t="Incluir cachés Chromium|Include Chromium caches"></span></label>
+<label><input id="projects" type="checkbox"><span data-t="Elegir carpeta de proyectos al iniciar|Choose a project folder at scan start"></span></label>
+<label><span data-t="Observar conexiones TCP|Observe TCP connections"></span><select id="observe"><option value="0" data-t="No|Off"></option><option>30</option><option>180</option><option>900</option></select> s</label>
+</article>
+<button class="primary" id="run" data-t="Iniciar análisis →|Start scan →"></button>
+<button id="offline" data-t="Analizar solo copia blockfile…|Scan only a blockfile copy…"></button>
+<p data-t="Los informes en español e inglés se guardan en scan-report dentro de tu perfil.|Both Spanish and English reports are saved under scan-report in your home folder."></p>
+</section>
+<section id="reports" hidden>
+<h1 data-t="Informes|Reports"></h1>
+<p data-t="Los ZIP se guardan en Descargas. Revisa los metadatos antes de compartirlos.|ZIP files go to Downloads. Review metadata before sharing."></p>
+<div class="row"><select id="runs" aria-label="UTC"></select><button id="refresh" data-t="Actualizar|Refresh"></button></div>
+<div class="row"><button class="primary" id="one" data-t="Exportar ZIP|Export ZIP"></button><button id="all" data-t="Exportar todo|Export all"></button></div>
+<pre id="report"></pre>
+</section>
+<section id="fire" hidden>
+<h1>Fire Claude from this computer</h1>
+<label><input id="backup" type="checkbox" checked><span data-t="Guardar todos los informes en Descargas antes de desinstalar|Save all reports to Downloads before removal"></span></label>
+<p data-t="Incluye un nuevo análisis ampliado con cachés Chromium y el historial de scan-report. ZIP para subir manualmente a Drive. Sin chats ni archivos originales.|Includes a new extended scan with Chromium caches and scan-report history. Upload the ZIP to Drive manually. No chats or original files."></p>
+<article class="danger">
+<h2 data-t="Antes de continuar|Before you continue"></h2>
+<p data-t="Cierra Claude y la CLI. Los datos detectados pasan a DCV-Recovery en tu perfil. La desinstalación puede borrar sesiones, ajustes y datos de aplicaciones. Si necesitas preservar originales, detente aquí.|Quit Claude and the CLI. Detected data moves to DCV-Recovery in your home folder. Uninstalling can delete sessions, settings and app data. Stop here if you need to preserve originals."></p>
+<div id="network">
+<label><input id="purge" type="checkbox"><span data-t="Borrar definitivamente los archivos de esta cuarentena|Permanently delete the files in this quarantine"></span></label>
+<p data-t="Irreversible. Incluye historial, configuraciones y todo lo guardado en las carpetas indicadas. El ZIP de informes no sirve para restaurarlos.|Irreversible. Includes history, settings and everything in the listed folders. The reports ZIP cannot restore them."></p>
+<label><input id="block" type="checkbox"><span data-t="Bloquear IP dinámicas en Windows para todo el equipo|Block dynamic IPs system-wide on Windows"></span></label>
+<p data-t="Requiere administrador. Puede afectar a terceros en IP compartidas. Depende del DNS y del firewall, sin garantía de bloqueo total.|Requires administrator rights. Shared IPs can affect unrelated services. Depends on DNS and firewall settings and may miss traffic."></p>
+<details><summary data-t="Dominios incluidos|Included domains"></summary><pre id="domains"></pre></details>
+<button id="undo" data-t="Deshacer bloqueo de red|Undo network block"></button>
+</div></article>
+<button class="primary" id="preview" data-t="Revisar cambios →|Review changes →"></button>
+<div id="review" hidden><pre id="items"></pre>
+<label for="phrase" data-t="Escribe FIRE CLAUDE para confirmar|Type FIRE CLAUDE to confirm"></label>
+<input id="phrase" autocomplete="off" spellcheck="false"><button id="apply" disabled>Fire Claude from this computer</button></div>
+</section>
+<output id="message" aria-live="polite"></output>
+</main></body></html>
