@@ -114,18 +114,44 @@ func chromeTime(t int64) string {
 	}
 	return time.UnixMicro(t - 11644473600000000).UTC().Format(time.RFC3339)
 }
-func (d *detail) record(source, key string, last int64, head []byte, length int) {
+func cacheURL(key string) *url.URL {
 	// Chromium cache keys may start with an isolation key. Never search the query for hosts.
 	raw := key[strings.LastIndexByte(key, ' ')+1:]
 	if i := strings.Index(raw, "https://"); i >= 0 && chromiumPrefix.MatchString(raw[:i]) {
 		raw = raw[i:]
 	} else {
-		return
+		return nil
 	}
 	u, err := url.Parse(raw)
 	if err != nil || u.Scheme != "https" || u.User != nil {
+		return nil
+	}
+	return u
+}
+
+var vendorDomains = []string{"datadoghq.com", "browser-intake-datadoghq.com", "sentry.io", "statsig.com", "doubleclick.net", "googletagmanager.com", "googleadservices.com", "segment.io", "intercom.io", "facebook.net", "stripe.com", "google-analytics.com"}
+
+func candidate(host string, browser bool) bool {
+	for _, name := range []string{"anthropic.com", "claude.ai", "claude.com", "hexagon-cdn.com", "hexagon-analytics.com", "siftscience.com", "sift.com"} {
+		if domain(host, name) {
+			return true
+		}
+	}
+	if !browser {
+		for _, name := range vendorDomains {
+			if domain(host, name) {
+				return true
+			}
+		}
+	}
+	return false
+}
+func (d *detail) record(source, key string, last int64, head []byte, length int) {
+	u := cacheURL(key)
+	if u == nil {
 		return
 	}
+	raw := u.String()
 	d.Counts["cache.parsedHTTPS"]++
 	host := strings.ToLower(u.Hostname())
 	var status int
@@ -145,7 +171,7 @@ func (d *detail) record(source, key string, last int64, head []byte, length int)
 				}
 			}
 		} else if !strings.HasPrefix(source, "browser") {
-			for _, k := range []string{"datadoghq.com", "browser-intake-datadoghq.com", "sentry.io", "statsig.com", "doubleclick.net", "googletagmanager.com", "googleadservices.com", "segment.io", "intercom.io", "facebook.net", "stripe.com", "google-analytics.com"} {
+			for _, k := range vendorDomains {
 				if domain(host, k) {
 					d.Counts["HTTP."+k]++
 				}
@@ -290,6 +316,13 @@ func (d *detail) cache(root, tag string) {
 		return
 	}
 	found := 0
+	for _, f := range entries {
+		if f.Name() == "data_1" || f.Name() == "data_0" {
+			found++
+			d.blockfile(root, tag)
+			break
+		}
+	}
 	for _, f := range entries {
 		p := filepath.Join(root, f.Name())
 		if shardName.MatchString(f.Name()) {

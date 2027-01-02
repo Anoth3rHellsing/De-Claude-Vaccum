@@ -32,9 +32,19 @@ func (d *detail) report(t func(string, string) string) string {
 	c := d.Counts
 	p("## %s\n", t("Extended local review", "Revisión local ampliada"))
 	p("%s **%d** · %s **%d** · %s **%d**\n", t("SQLite rows", "Filas SQLite"), c["SQLite.rows"], t("Simple cache entries", "Entradas de caché simple"), c["simple.rows"], t("Coverage warnings", "Avisos de cobertura"), len(d.Gaps))
-	if d.BrowserCheck {
+	if d.Offline {
+		p("%s", t("Offline blockfile directory only. No installed applications, live profiles, system indicators or TCP activity were scanned.", "Solo carpeta blockfile exportada. No se revisaron aplicaciones instaladas, perfiles activos, indicadores del sistema ni actividad TCP."))
+	}
+	if c["blockfile.detected"] > 0 {
+		p("- Blockfile · %s = %d · %s = %d · %s = %d · HTTPS = %d", t("locations", "ubicaciones"), c["blockfile.detected"], t("readable indexes", "índices legibles"), c["blockfile.indexes"], t("active entries parsed", "entradas activas analizadas"), c["blockfile.rows"], c["blockfile.https"])
+		p("%s", t("Only reachable active entries are counted. Source hashes cover the index, not the complete cache. A partial read cannot exclude activity.", "Solo se cuentan entradas activas accesibles desde el índice. Las huellas cubren el índice, no la caché completa. Una lectura parcial no descarta actividad."))
+		if d.Gaps["blockfile.denied"] > 0 {
+			p("**%s**", t("Access denied for blockfile data. Missing matches do not rule out activity.", "Acceso denegado a datos blockfile. La falta de coincidencias no descarta actividad."))
+		}
+	}
+	if !d.Offline && d.BrowserCheck {
 		p("%s", t("Browser cache checks requested. Totals include supported browser records. See source labels in the timeline.", "Se solicitaron cachés de navegador. Los totales incluyen registros compatibles. Consulte la fuente en la cronología."))
-	} else {
+	} else if !d.Offline {
 		p("%s", t("Browser caches excluded.", "Cachés del navegador excluidas."))
 	}
 	p("\n### Sift · HTTP\n")
@@ -64,27 +74,29 @@ func (d *detail) report(t func(string, string) string) string {
 		p("- %s · %s", t("Last cached script use", "Último uso en caché del script"), d.ScriptLast)
 	}
 	p("\n%s\n", t("Cached responses support historical interaction. They do not establish retention, message contents or custom chat titles. See timeline.csv for individual records. Missing dates and status 0 mean unknown. Size −1 means unavailable.", "Las respuestas en caché respaldan actividad histórica. No acreditan retención, contenido de mensajes ni títulos personalizados. Consulte timeline.csv. Una fecha vacía, estado 0 o tamaño −1 indica un dato desconocido."))
-	p("### Umber Finch · Glistening Summit · Anthropic\n")
-	p("- %s = %d", t("Scheduling records", "Registros de programación"), c["Summit.schedule"])
-	if d.Deadline != "" {
-		p("- %s · %s · %s %d", t("Latest observed deadline", "Mayor fecha límite observada"), d.Deadline, t("sequence", "secuencia"), d.Sequence)
-	}
-	p("- %s = %d", t("Explicit Umber Finch ‘not sent’ log lines", "Líneas explícitas de Umber Finch «no enviado»"), c["log.UmberNotSent"])
-	p("- %s = %d", t("Other Anthropic / Claude HTTP 200 entries", "Otras entradas HTTP 200 de Anthropic / Claude"), c["Anthropic.HTTP200"])
-	p("\n%s\n", t("A Summit deadline suggests scheduler activity, not delivery. It is not a send time. Both checks can use device_check_token. Cache absence cannot rule out POST traffic or Umber Finch execution. Static resources may count toward HTTP totals.", "Una fecha de Summit sugiere actividad del programador. No es una hora de envío ni prueba de entrega. Ambas comprobaciones pueden usar device_check_token. La caché no descarta solicitudes POST ni ejecución de Umber Finch. Los totales HTTP pueden incluir recursos estáticos."))
-	p("### %s\n", t("Telemetry and indicators", "Telemetría e indicadores"))
-	p("- %s = %d", t("Claude Code failed event lines", "Líneas de eventos fallidos de Claude Code"), c["Code.failedEventLines"])
-	p("- Datadog · %s = %d", t("failure lines", "líneas de fallo"), c["log.DatadogFailureLines"])
-	p("- Sentry · %s = %d · Crashpad .dmp = %d", t("session files", "archivos de sesión"), c["Sentry.session"], c["Crashpad.dumps"])
-	p("\n%s\n", t("Generated events, log mentions, configuration names and retries cannot establish successful delivery. Review matches manually. A hook or binary alone cannot diagnose infection.", "Los eventos generados, menciones en registros, nombres de ajustes y reintentos no acreditan entrega. Revise las coincidencias manualmente. Un hook o binario aislado no diagnostica infección."))
-	p("### %s\n", t("Current activity", "Actividad actual"))
-	if o := d.Observation; o != nil {
-		p("%s — %s · %s = %d", o.Start, o.End, t("samples", "muestras"), o.Samples)
-		p("- %s = %d · TCP = %d · Claude TCP = %d", t("Samples with Claude process", "Muestras con proceso Claude"), o.Claude, o.TCP, o.ClaudeTCP)
-		p("- DNS max = %d · Sift IP = %d · Anthropic IP = %d · %s = %d", o.DNSMax, o.SiftIP, o.AnthropicIP, t("Shared providers", "Servicios compartidos"), o.SharedIP)
-		p("\n%s", t("Repeated TCP observations, not unique requests. DNS matches include all processes and shared addresses. No DNS attribution on macOS or with an empty cache. TLS contents and UDP/QUIC are outside scope. Neither ongoing delivery nor cessation can be certified.", "Las muestras TCP pueden repetirse. Las IP asociadas por DNS incluyen todos los procesos y direcciones compartidas. Sin atribución DNS en macOS o con caché vacía. No se observa el contenido TLS ni UDP/QUIC. No se puede certificar envío continuo ni cese."))
-	} else {
-		p("%s", t("No observation available. Use -deep -observe 180 for a passive sample.", "Sin observación disponible. Use -deep -observe 180 para una muestra pasiva."))
+	if !d.Offline {
+		p("### Umber Finch · Glistening Summit · Anthropic\n")
+		p("- %s = %d", t("Scheduling records", "Registros de programación"), c["Summit.schedule"])
+		if d.Deadline != "" {
+			p("- %s · %s · %s %d", t("Latest observed deadline", "Mayor fecha límite observada"), d.Deadline, t("sequence", "secuencia"), d.Sequence)
+		}
+		p("- %s = %d", t("Explicit Umber Finch ‘not sent’ log lines", "Líneas explícitas de Umber Finch «no enviado»"), c["log.UmberNotSent"])
+		p("- %s = %d", t("Other Anthropic / Claude HTTP 200 entries", "Otras entradas HTTP 200 de Anthropic / Claude"), c["Anthropic.HTTP200"])
+		p("\n%s\n", t("A Summit deadline suggests scheduler activity, not delivery. It is not a send time. Both checks can use device_check_token. Cache absence cannot rule out POST traffic or Umber Finch execution. Static resources may count toward HTTP totals.", "Una fecha de Summit sugiere actividad del programador. No es una hora de envío ni prueba de entrega. Ambas comprobaciones pueden usar device_check_token. La caché no descarta solicitudes POST ni ejecución de Umber Finch. Los totales HTTP pueden incluir recursos estáticos."))
+		p("### %s\n", t("Telemetry and indicators", "Telemetría e indicadores"))
+		p("- %s = %d", t("Claude Code failed event lines", "Líneas de eventos fallidos de Claude Code"), c["Code.failedEventLines"])
+		p("- Datadog · %s = %d", t("failure lines", "líneas de fallo"), c["log.DatadogFailureLines"])
+		p("- Sentry · %s = %d · Crashpad .dmp = %d", t("session files", "archivos de sesión"), c["Sentry.session"], c["Crashpad.dumps"])
+		p("\n%s\n", t("Generated events, log mentions, configuration names and retries cannot establish successful delivery. Review matches manually. A hook or binary alone cannot diagnose infection.", "Los eventos generados, menciones en registros, nombres de ajustes y reintentos no acreditan entrega. Revise las coincidencias manualmente. Un hook o binario aislado no diagnostica infección."))
+		p("### %s\n", t("Current activity", "Actividad actual"))
+		if o := d.Observation; o != nil {
+			p("%s — %s · %s = %d", o.Start, o.End, t("samples", "muestras"), o.Samples)
+			p("- %s = %d · TCP = %d · Claude TCP = %d", t("Samples with Claude process", "Muestras con proceso Claude"), o.Claude, o.TCP, o.ClaudeTCP)
+			p("- DNS max = %d · Sift IP = %d · Anthropic IP = %d · %s = %d", o.DNSMax, o.SiftIP, o.AnthropicIP, t("Shared providers", "Servicios compartidos"), o.SharedIP)
+			p("\n%s", t("Repeated TCP observations, not unique requests. DNS matches include all processes and shared addresses. No DNS attribution on macOS or with an empty cache. TLS contents and UDP/QUIC are outside scope. Neither ongoing delivery nor cessation can be certified.", "Las muestras TCP pueden repetirse. Las IP asociadas por DNS incluyen todos los procesos y direcciones compartidas. Sin atribución DNS en macOS o con caché vacía. No se observa el contenido TLS ni UDP/QUIC. No se puede certificar envío continuo ni cese."))
+		} else {
+			p("%s", t("No observation available. Use -deep -observe 180 for a passive sample.", "Sin observación disponible. Use -deep -observe 180 para una muestra pasiva."))
+		}
 	}
 	p("\n### %s\n", t("Counters and limitations", "Contadores y limitaciones"))
 	p("%s\n", t("Only selected historical sources were read. Unlisted indicators may be absent or unavailable. Source hashes and modification times are in evidence.json. Keep these reports private.", "Solo se leyeron fuentes históricas seleccionadas. Los indicadores no enumerados pueden estar ausentes o inaccesibles. Las huellas y fechas de modificación figuran en evidence.json. Mantenga los informes en privado."))

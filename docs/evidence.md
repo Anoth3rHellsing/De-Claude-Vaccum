@@ -1,6 +1,6 @@
 # Evidence guide · Guía de evidencia
 
-**[v1.2.0 extended checks / Comprobaciones ampliadas](extended.md)**
+**[v1.3.0 extended checks / Comprobaciones ampliadas](extended.md)**
 
 The basic-mode notes below describe v1.1.0 and later without -deep. For current dependencies, building and extended collection use the linked guide. / Estas instrucciones describen el modo básico desde v1.1.0 sin -deep. Para dependencias actuales, compilación y recogida ampliada consulta la nueva guía.
 

@@ -101,6 +101,9 @@ func (r result) report(lang string) string {
 	if r.status() == "INCOMPLETE" {
 		p("**%s**\n", t("Incomplete coverage. Missing results must not be treated as absence.", "Cobertura incompleta. Los resultados faltantes no demuestran ausencia."))
 	}
+	if r.Extended != nil && r.Extended.Offline {
+		return s.String()
+	}
 	p("## %s\n", t("Application files", "Archivos de aplicación"))
 	if len(r.Bundles) == 0 {
 		p("%s", t("No installation located in scope.", "No se localizó una instalación en el alcance."))
@@ -192,7 +195,12 @@ func main() {
 	browsers := flag.Bool("browsers", false, "Also inspect Chromium cache metadata / Incluir cachés Chromium")
 	repos := flag.String("repos", "", "Optional project parent directory / Carpeta de proyectos opcional")
 	version := flag.Bool("version", false, "Scanner version / Versión")
+	offline := flag.String("blockfile", "", "Only inspect an exported blockfile directory / Solo analizar una carpeta blockfile exportada")
 	flag.Parse()
+	if *offline != "" && (*deep || *observe != 0 || *repos != "" || *browsers) {
+		flag.Usage()
+		os.Exit(2)
+	}
 	if *version {
 		fmt.Println(release)
 		return
@@ -205,7 +213,23 @@ func main() {
 		flag.Usage()
 		os.Exit(2)
 	}
-	r := scan(home)
+	var r result
+	if *offline != "" {
+		if !separateOutput(*offline, *out) {
+			fmt.Fprintln(os.Stderr, "Choose an output outside the input / Elija un destino fuera de la carpeta de origen")
+			os.Exit(2)
+		}
+		d := newDetail()
+		d.Offline = true
+		r = result{Tool: release, Platform: runtime.GOOS + "/" + runtime.GOARCH, UTC: time.Now().UTC().Format(time.RFC3339), Extended: d}
+		d.blockfile(*offline, "browser-export")
+		d.finish()
+		for _, n := range d.Gaps {
+			r.Skipped += n
+		}
+	} else {
+		r = scan(home)
+	}
 	if *deep {
 		fmt.Fprintln(os.Stderr, "Extended local review / Revisión local ampliada…")
 		d := newDetail()

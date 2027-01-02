@@ -16,6 +16,7 @@ import (
 )
 
 type detail struct {
+	Offline                 bool
 	Counts, Gaps            map[string]int
 	Sources                 []artifact
 	Events                  []event
@@ -145,7 +146,7 @@ func (d *detail) profile(dir string, visited map[string]bool) {
 	visited[key] = true
 	id := fmt.Sprintf("desktop-%03d", len(visited))
 	d.Counts["profile.roots"]++
-	d.cache(filepath.Join(dir, "Cache/Cache_Data"), id)
+	d.cacheDirs(filepath.Join(dir, "Cache"), id)
 	d.logs(filepath.Join(dir, "logs"), id)
 	for _, name := range []string{"Network/Network Persistent State", "Network Persistent State", "config.json", "config.json.journal", "Preferences", "claude_desktop_config.json"} {
 		b, e := d.read(filepath.Join(dir, name), id+"-"+filepath.Base(name), 16<<20)
@@ -279,7 +280,7 @@ func (d *detail) desktop(home, local, roam string, mac bool) {
 	} else {
 		d.Gaps["environment"]++
 	}
-	if d.Counts["SQLite.shards"]+d.Counts["simple.rows"] == 0 {
+	if d.Counts["SQLite.shards"]+d.Counts["simple.rows"]+d.Counts["blockfile.indexes"] == 0 {
 		d.Gaps["desktop.cache.unavailable"]++
 	}
 }
@@ -306,13 +307,22 @@ func (d *detail) browsers(home, local string, mac bool) {
 				d.Gaps["browser.link"]++
 				continue
 			}
-			d.cache(p, fmt.Sprintf("browser-%03d", i))
+			d.cacheDirs(filepath.Dir(p), fmt.Sprintf("browser-%03d", i))
 		}
 	}
 	d.Counts["browser.profiles"] = i
 	if i == 0 {
 		d.Gaps["browser.unavailable"]++
 	}
+}
+func (d *detail) cacheDirs(root, id string) {
+	for _, f := range d.dirs(root) {
+		if f.Name() == "data_1" || f.Name() == "data_0" {
+			d.cache(root, id+"-legacy")
+			break
+		}
+	}
+	d.cache(filepath.Join(root, "Cache_Data"), id)
 }
 func (d *detail) finish() {
 	sort.SliceStable(d.Events, func(i, j int) bool { return d.Events[i].HTTPDateUTC < d.Events[j].HTTPDateUTC })

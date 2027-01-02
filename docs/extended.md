@@ -1,6 +1,6 @@
 # Extended local evidence · Evidencia local ampliada
 
-[Download / Descargar](https://github.com/Anoth3rHellsing/De-Claude-Vaccum/releases/tag/v1.2.0) · [English](#english) · [Español](#español) · [Technical notes / Notas técnicas](#technical-notes--notas-técnicas)
+[Download / Descargar](https://github.com/Anoth3rHellsing/De-Claude-Vaccum/releases/tag/v1.3.0) · [English](#english) · [Español](#español) · [Technical notes / Notas técnicas](#technical-notes--notas-técnicas)
 
 ## English
 
@@ -55,13 +55,13 @@ Una fecha de Glistening Summit indica programación. Incluso una fracción compa
 |---|---|
 | report-en.md, report-es.md | Localized assessment / Evaluación en cada idioma |
 | evidence.json | Machine-readable counts, gaps, software hashes and observation metadata / Recuentos, limitaciones, huellas y metadatos |
-| timeline.csv | Deep only. Deduplicated candidate image requests, UTC times, HTTP metadata, route category and field presence / Solo ampliado. Solicitudes candidatas sin duplicados, horas UTC, estado, categoría y presencia de campos |
-| source-hashes.txt | Deep only. SHA-256 of selected sources under generic labels / Solo ampliado. Huellas de fuentes seleccionadas con etiquetas genéricas |
+| timeline.csv | Deep or offline blockfile mode. Deduplicated candidate image requests, UTC times, HTTP metadata, route category and field presence / Modo ampliado o blockfile independiente. Solicitudes candidatas sin duplicados, horas UTC, estado, categoría y presencia de campos |
+| source-hashes.txt | Deep or offline blockfile mode. SHA-256 of selected sources under generic labels / Modo ampliado o blockfile independiente. Huellas de fuentes seleccionadas con etiquetas genéricas |
 | SHA256SUMS | Checksums for generated files. Does not hash itself / Huellas de los resultados, excluido el propio manifiesto |
 
 **Privacy / Privacidad.** Timeline and JSON omit raw URLs, title values, account IDs, addresses, absolute paths, prompts and log text. Timestamps, application versions, source fingerprints and usage counts can still be sensitive. No automatic submission. Never attach a real report or cache to a public issue. / No se exportan URL completas, valores de títulos, identificadores, direcciones, rutas absolutas, mensajes ni texto de registros. Los tiempos, versiones, huellas y recuentos pueden ser sensibles. No adjuntes informes o cachés reales a incidencias públicas.
 
-**Cache / Caché.** See [cache.go](../scanner/cache.go). The scanner validates SQLite WAL header and rolling checksums and salts, stops at stale salts and replays through the last commit in RAM. SQLite opens only the in-memory image. It selects cache_key, last_used, head and body_end from non-doomed resources. No response body query. Supports Chromium Simple keys and response metadata, with no last-use date or body length there. Legacy blockfile caches are unsupported. / Se validan sumas, sales y transacciones WAL en memoria. SQLite solo abre la imagen en RAM. Se consultan claves y metadatos, sin consultar cuerpos de respuesta. El formato Simple puede carecer de fechas y tamaños. El formato blockfile no está cubierto.
+**Cache / Caché.** See [cache.go](../scanner/cache.go). The scanner validates SQLite WAL header and rolling checksums and salts, stops at stale salts and replays through the last commit in RAM. SQLite opens only the in-memory image. It selects cache_key, last_used, head and body_end from non-doomed resources. No response body query. Supports Chromium Simple keys and response metadata, with no last-use date or body length there. [Chromium blockfile](blockfile.md) index versions 2.0, 2.1 and 3.0 are supported, including offline analysis using -blockfile PATH. / Se validan sumas, sales y transacciones WAL en memoria. SQLite solo abre la imagen en RAM. Se consultan claves y metadatos, sin consultar cuerpos de respuesta. El formato Simple puede carecer de fechas y tamaños. Se admiten índices [blockfile](blockfile.md) 2.0, 2.1 y 3.0 y el análisis independiente mediante -blockfile RUTA.
 
 - Limits / Límites: 640 MiB per database, 128 MiB WAL, 64 MiB per LevelDB table or log, 32 MiB per selected app log. A large cache may require more than 1 GiB of RAM. Concurrent activity may yield gaps or inconsistent times. / La actividad concurrente puede causar omisiones o diferencias temporales.
 - Windows: LocalAppData/Claude-Data and package-family children, LocalAppData/Claude, Roaming/Claude and the Claude-specific LocalCache branches of Claude_* and AnthropicPBC.Claude_* packages. No blanket count of unrelated MSIX subfolders. macOS: ~/Library/Application Support/{Claude,Claude-Data} and ~/Library/Logs/Claude. Partitions included. Optional browser sources / Navegadores opcionales: conventional Default and Profile folders for Chrome, Edge, Brave and Chromium.
@@ -87,6 +87,6 @@ pwsh -NoProfile -File packaging/build.ps1
 
 Use an empty dist directory. Build targets are Windows and macOS on amd64 and arm64, with cgo disabled. Only Windows x64 was run locally. Binaries are not publisher-signed or Apple-notarized. / Usa dist vacío. Se genera para Windows y macOS x64 y ARM64 sin cgo. Solo se ejecutó Windows x64. Sin certificado de editor ni notarización de Apple.
 
-[Third-party notices / Licencias](../THIRD_PARTY_NOTICES.txt) · [Private custody log and US evidence references / Registro privado y referencias de EE. UU.](evidence.md#private-log-template--plantilla-privada) · [Synthetic tests / Pruebas sintéticas](../scanner/deep_test.go)
+[Third-party notices / Licencias](../THIRD_PARTY_NOTICES.txt) · [Private custody log and US evidence references / Registro privado y referencias de EE. UU.](evidence.md#private-log-template--plantilla-privada) · [Synthetic tests / Pruebas sintéticas](../scanner/deep_test.go) · [Blockfile](../scanner/blockfile_test.go)
 
 Preserve the original directory and separately record the SHA-256 of SHA256SUMS. Verify each copied file. Share privately with qualified counsel only after review. / Conserva la carpeta original, registra aparte la huella SHA-256 de SHA256SUMS y verifica cada copia. Comparte de forma privada con asesoría jurídica cualificada tras revisar el contenido.

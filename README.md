@@ -2,7 +2,7 @@
 
 ## Local evidence scanner · Escáner de evidencia local
 
-**[Download v1.2.0 / Descargar v1.2.0](https://github.com/Anoth3rHellsing/De-Claude-Vaccum/releases/tag/v1.2.0)** · [Guide EN/ES · Guía](docs/extended.md) · [Private custody log / Registro de custodia](docs/evidence.md#private-log-template--plantilla-privada)
+**[Download v1.3.0 / Descargar v1.3.0](https://github.com/Anoth3rHellsing/De-Claude-Vaccum/releases/tag/v1.3.0)** · [Guide EN/ES · Guía](docs/extended.md) · [Private custody log / Registro de custodia](docs/evidence.md#private-log-template--plantilla-privada)
 
 Windows and macOS, amd64 and arm64. Check SHA256SUMS before running. No administrator access required. From the download folder on Windows x64 / Windows y macOS, x64 y ARM64. Comprueba SHA256SUMS antes de ejecutar. No se necesitan permisos de administrador. Desde la carpeta de descarga en Windows x64:
 
@@ -14,7 +14,12 @@ Windows and macOS, amd64 and arm64. Check SHA256SUMS before running. No administ
 
 **Español.** Por defecto el ejecutable comprueba archivos de aplicación y metadatos. Con `-deep` examina metadatos de respuestas HTTP, señales de Umber Finch, fechas de Glistening Summit, campos de Sift, telemetría e indicadores de amenazas. Opcionalmente, `-observe 180` toma muestras TCP, `-browsers` añade cachés de Chromium compatibles y `-repos RUTA` consulta ajustes de proyectos. Revisa los avisos de cobertura. Un rastro local aislado no acredita a quién afectó ni qué se conservó. Los informes son locales. No los publiques.
 
-### v1.2.0
+### v1.3.0
+
+**[Chromium blockfile · English and Spanish guide / Guía bilingüe](docs/blockfile.md)**
+
+- Use `-deep -browsers` for local Chromium caches, including indexed blockfile 2.0, 2.1 and 3.0. Use `-blockfile PATH` separately to inspect an existing copy. An unreadable cache is reported as incomplete.
+- Usa `-deep -browsers` para las cachés locales de Chromium, incluidos los índices blockfile 2.0, 2.1 y 3.0. Usa `-blockfile RUTA` por separado para una copia existente. Si el acceso falla, se indica cobertura incompleta.
 
 - Markdown EN/ES, evidence.json, SHA256SUMS and, in deep mode, timeline.csv and source-hashes.txt. No raw titles, identifiers, full URLs or chat text in the reports. / Informes sin títulos, identificadores, URL completas ni texto de conversaciones.
 - SQLite and committed WAL frames reconstructed in RAM, LevelDB/Snappy and Simple cache metadata. Narrower MSIX data scope. No blocking, deletion or upload in the executable. / Análisis en memoria y alcance MSIX corregido. El ejecutable no bloquea, borra ni sube datos.

@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-const release = "1.2.0"
+const release = "1.3.0"
 
 var validVersion = regexp.MustCompile(`^\d{1,6}\.\d{1,6}\.\d{1,6}(\.\d{1,6})?$`)
 
@@ -260,7 +260,7 @@ func (r *result) inspect(dir, source, version string, required bool) {
 	r.Bundles = append(r.Bundles, b)
 }
 func (r result) status() string {
-	if len(r.Bundles) == 0 || r.Skipped > 0 {
+	if (len(r.Bundles) == 0 && (r.Extended == nil || !r.Extended.Offline)) || r.Skipped > 0 {
 		return "INCOMPLETE"
 	}
 	return "LIMITED"
