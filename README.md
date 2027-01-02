@@ -1,18 +1,24 @@
 # De-Claude-Vaccum
 
-## Read-only reports · Informes de solo lectura
+## Local evidence scanner · Escáner de evidencia local
 
-**[Download v1.1.0 / Descargar v1.1.0](https://github.com/Anoth3rHellsing/De-Claude-Vaccum/releases/tag/v1.1.0)** · [Evidence, builds and US custody guide / Evidencia, compilación y custodia en EE. UU.](docs/evidence.md)
+**[Download v1.2.0 / Descargar v1.2.0](https://github.com/Anoth3rHellsing/De-Claude-Vaccum/releases/tag/v1.2.0)** · [Guide EN/ES · Guía](docs/extended.md) · [Private custody log / Registro de custodia](docs/evidence.md#private-log-template--plantilla-privada)
 
-Windows and macOS, Intel/AMD x64 and ARM64. The standalone scanner writes English and Spanish Markdown reports, JSON and SHA-256 checksums locally. It checks installed bundles and profile metadata without reading cache contents or changing Claude. Use -lang en, -lang es or -lang both. Keep reports private. Presence alone does not show execution or disclosure.
+Windows and macOS, amd64 and arm64. Check SHA256SUMS before running. No administrator access required. From the download folder on Windows x64 / Windows y macOS, x64 y ARM64. Comprueba SHA256SUMS antes de ejecutar. No se necesitan permisos de administrador. Desde la carpeta de descarga en Windows x64:
 
-Windows y macOS, x64 y ARM64. El ejecutable genera en local informes Markdown en español e inglés, JSON y huellas SHA-256. Revisa los archivos instalados y metadatos del perfil sin leer contenidos de caché ni cambiar Claude. Mantén los informes en privado. La presencia de un componente no acredita ejecución ni envío.
+```powershell
+.\DeClaudeVaccum-Scan-windows-amd64.exe -deep -lang both -out .\private-reports
+```
 
-### v1.1.0
+**English.** The default executable checks installed bundles and metadata. Opt in with `-deep` for historical HTTP response metadata, Umber Finch indicators, Glistening Summit scheduling records, Sift field counts, telemetry and local threat indicators. Optional `-observe 180` samples TCP activity, `-browsers` adds supported Chromium caches and `-repos PATH` checks selected project settings. Review coverage warnings. A local trace alone cannot prove which person was affected or what was retained. Reports stay local. Do not post them publicly.
 
-- Normalize MSIX version suffixes, find resources via InstallLocation and detect embedded Umber Finch inside app.asar.
-- Recognize both AnthropicPBC.Claude_* and Claude_* data directories, including partition caches.
-- New native collector with bounded archive inspection and explicit incomplete results. No automated cleanup or upload. [Regression tests](scanner/scan_test.go) · [Windows tests](tests/windows.ps1).
+**Español.** Por defecto el ejecutable comprueba archivos de aplicación y metadatos. Con `-deep` examina metadatos de respuestas HTTP, señales de Umber Finch, fechas de Glistening Summit, campos de Sift, telemetría e indicadores de amenazas. Opcionalmente, `-observe 180` toma muestras TCP, `-browsers` añade cachés de Chromium compatibles y `-repos RUTA` consulta ajustes de proyectos. Revisa los avisos de cobertura. Un rastro local aislado no acredita a quién afectó ni qué se conservó. Los informes son locales. No los publiques.
+
+### v1.2.0
+
+- Markdown EN/ES, evidence.json, SHA256SUMS and, in deep mode, timeline.csv and source-hashes.txt. No raw titles, identifiers, full URLs or chat text in the reports. / Informes sin títulos, identificadores, URL completas ni texto de conversaciones.
+- SQLite and committed WAL frames reconstructed in RAM, LevelDB/Snappy and Simple cache metadata. Narrower MSIX data scope. No blocking, deletion or upload in the executable. / Análisis en memoria y alcance MSIX corregido. El ejecutable no bloquea, borra ni sube datos.
+- [Build and test / Compilación y pruebas](docs/extended.md#build-and-test--compilar-y-probar) · [Source / Código](scanner) · [Dependency notices / Licencias](THIRD_PARTY_NOTICES.txt)
 
 ## Legacy scripts · Scripts clásicos
 

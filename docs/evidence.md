@@ -1,4 +1,8 @@
-# Evidence guide · Guía de evidencia — v1.1.0
+# Evidence guide · Guía de evidencia
+
+**[v1.2.0 extended checks / Comprobaciones ampliadas](extended.md)**
+
+The basic-mode notes below describe v1.1.0 and later without -deep. For current dependencies, building and extended collection use the linked guide. / Estas instrucciones describen el modo básico desde v1.1.0 sin -deep. Para dependencias actuales, compilación y recogida ampliada consulta la nueva guía.
 
 [English](#english) · [Español](#español) · [Source / Código](../scanner) · [Releases](https://github.com/Anoth3rHellsing/De-Claude-Vaccum/releases)
 
@@ -77,7 +81,7 @@ From inside a report directory / Desde la carpeta de un informe:
 Get-FileHash .\SHA256SUMS
 foreach ($line in Get-Content .\SHA256SUMS) {
   $hash, $file = $line -split '  ', 2
-  if ($file -notin 'report-en.md','report-es.md','evidence.json') { throw 'Unexpected name' }
+  if ($file -notin 'report-en.md','report-es.md','evidence.json','timeline.csv','source-hashes.txt') { throw 'Unexpected name' }
   if ((Get-FileHash -LiteralPath $file -ErrorAction Stop).Hash -ne $hash) { throw $file }
 }
 ```
@@ -89,11 +93,11 @@ shasum -a 256 -c SHA256SUMS
 
 ## Implementation / Implementación
 
-- Windows: Windows PowerShell with `-NoProfile -NonInteractive` queries Get-AppxPackage. MSIX InstallLocation → app/resources or resources. LocalAppData → AnthropicClaude/resources and Programs/Claude/resources. ProgramFiles → Claude/resources. Profile metadata → Roaming/Claude, Local/Claude, Local/Claude-Data, Local/Packages/{AnthropicPBC.Claude_*,Claude_*}. Both package prefixes include nested partitions. / Se normaliza solo el cuarto componente cero de MSIX. Se conservan las versiones original y normalizada.
+- Windows: Windows PowerShell with `-NoProfile -NonInteractive` queries Get-AppxPackage. MSIX InstallLocation → app/resources or resources. LocalAppData → AnthropicClaude/resources and Programs/Claude/resources. ProgramFiles → Claude/resources. Profile metadata → Roaming/Claude, Local/Claude, Local/Claude-Data, Local/Packages/{AnthropicPBC.Claude_*,Claude_*}. Both package prefixes include nested partitions. Since v1.2.0 only the Claude-specific LocalCache branches of these packages count toward metadata totals. / Se normaliza solo el cuarto componente cero de MSIX. Se conservan las versiones original y normalizada.
 - macOS: /Applications and ~/Applications → Claude.app/Contents/Resources. ~/Library/Application Support/{Claude,Claude-Data}. Version unknown outside MSIX / Versión desconocida fuera de MSIX.
 - ASAR: 512 MiB per file, 32 MiB index, 128 levels. Reads app.asar and ion-dist.asar, checks loose and unpacked resources/umber-finch.bin and parses the app.asar index. No decryption. / Límites por archivo, índice y profundidad. Solo lectura estática, sin descifrado.
 - v1.1.0 replaces the v1.0.0 release launcher with a dedicated Go collector. The older full scripts remain separate. / El ejecutable nuevo se centra en evidencia de privacidad. No incluye el escaneo clásico de malware ni modifica hosts.
-- Build / Compilar desde la raíz en Windows: Go 1.27.5, PowerShell, MIT, standard library only / solo biblioteca estándar. `pwsh -NoProfile -File tests/windows.ps1` then / después `pwsh -NoProfile -File packaging/build.ps1`. Use an empty dist directory / usar dist vacío. The build runs Go tests and vet, disables cgo and module downloads, strips paths and VCS metadata and builds four targets. / La compilación ejecuta pruebas y vet, sin cgo ni descargas. Compare SHA256SUMS. Windows amd64 was run locally. Other targets were cross-compiled only / Solo se ejecutó Windows x64. Las demás plataformas se compilaron de forma cruzada.
+- v1.1.0 only / Solo v1.1.0. Go 1.27.5, PowerShell, MIT, standard library only / solo biblioteca estándar. `pwsh -NoProfile -File tests/windows.ps1` then / después `pwsh -NoProfile -File packaging/build.ps1`. Use an empty dist directory / usar dist vacío. The build runs Go tests and vet, disables cgo and module downloads, strips paths and VCS metadata and builds four targets. / La compilación ejecuta pruebas y vet, sin cgo ni descargas. Compare SHA256SUMS. Windows amd64 was run locally. Other targets were cross-compiled only / Solo se ejecutó Windows x64. Las demás plataformas se compilaron de forma cruzada.
 - Regression coverage / Pruebas: affected and fixed MSIX versions, both resource layouts and package families, nested cache, synthetic packed and loose files, missing resources, corrupt offsets and hash, bilingual output, privacy and overwrite refusal. Contribute synthetic cases only / Aporta solo ejemplos sintéticos.
 
 ## References / Referencias

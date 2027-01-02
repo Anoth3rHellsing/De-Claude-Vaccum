@@ -1,5 +1,7 @@
 # Components, detection and removal
 
+[Extended scanner v1.2.0 · Escáner ampliado](extended.md) — The historical research below is separate from local observations. / Esta investigación histórica es independiente de los hallazgos locales.
+
 ## Summary
 
 The components behind the “Anthropic spyware” discussion are anti-fraud and telemetry code inside Anthropic’s own apps, not outside malware. Umber Finch was a hidden, encrypted device check in Claude Desktop that Anthropic says was a fraud-prevention test on fewer than 10% of personal accounts; it has been switched off and removed. Sift is a third-party fraud-detection company that Anthropic lists as a supplier: its script still runs in current Claude Desktop builds, and researchers showed it sends device fingerprints and the account ID, and Anthropic later confirmed it had unintentionally sent chat, project and artifact titles to Sift.

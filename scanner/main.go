@@ -20,6 +20,13 @@ func (r *result) msix(base, v string) {
 	for _, sub := range []string{"app/resources", "resources"} {
 		dir := filepath.Join(base, sub)
 		if _, err := os.Stat(filepath.Join(dir, "app.asar")); err == nil {
+			if sub == "app/resources" {
+				st, e := os.Lstat(filepath.Join(base, "app"))
+				if e != nil || !st.IsDir() || st.Mode()&os.ModeSymlink != 0 {
+					r.Skipped++
+					return
+				}
+			}
 			r.inspect(dir, "MSIX", v, true)
 			return
 		}
@@ -88,6 +95,9 @@ func (r result) report(lang string) string {
 	p("# De-Claude-Vaccum · %s\n", t("Local evidence report", "Informe de evidencia local"))
 	p("v%s · %s · %s · **%s**\n", r.Tool, r.Platform, r.UTC, r.status())
 	p("%s\n", t("Read-only inspection. Bundled software does not establish activation, transmission, injury or eligibility for a claim. This report is not legal advice.", "Inspección de solo lectura. El software incluido no demuestra activación, transferencia, daño ni derecho a reclamar. Este informe no constituye asesoría jurídica."))
+	if r.Extended != nil {
+		s.WriteString(r.Extended.report(t))
+	}
 	if r.status() == "INCOMPLETE" {
 		p("**%s**\n", t("Incomplete coverage. Missing results must not be treated as absence.", "Cobertura incompleta. Los resultados faltantes no demuestran ausencia."))
 	}
@@ -126,7 +136,7 @@ func (r result) report(lang string) string {
 	for _, k := range []string{"umber-finch.json", "umber-finch-2.json", "umber-finch-3.json", "umber-finch*"} {
 		p("- %s = %d", k, r.State[k])
 	}
-	p("\n%s", t("Counts are literal byte matches or filenames. The wildcard counts other names only. Cache contents, chat titles, account settings and network history were not inspected. No state files does not rule out previous activity. A question mark means unknown version. LIMITED means only documented paths were checked.", "Los recuentos son cadenas literales o nombres de archivo. El comodín cuenta solo otros nombres. No se inspeccionaron contenidos de caché, títulos, ajustes de cuenta ni historial de red. La ausencia de archivos de estado no descarta actividad previa. El signo de interrogación indica versión desconocida. LIMITED indica que solo se comprobaron las rutas documentadas."))
+	p("\n%s", t("Counts are literal byte matches or filenames. The wildcard counts other names only. This section covers metadata only. Extended checks, if selected, are listed separately. No state files does not rule out previous activity. A question mark means unknown version. LIMITED means only documented paths were checked.", "Los recuentos son cadenas literales o nombres de archivo. El comodín cuenta solo otros nombres. Esta sección solo cubre metadatos. Las comprobaciones ampliadas opcionales aparecen por separado. La ausencia de archivos de estado no descarta actividad previa. El signo de interrogación indica versión desconocida. LIMITED indica que solo se comprobaron las rutas documentadas."))
 	p("\n%s", t("Preserve the original folder and SHA256SUMS. Document custody separately. Review before sharing with counsel.", "Conserve la carpeta original y SHA256SUMS. Documente la custodia por separado. Revise antes de compartir con su abogado."))
 	return s.String()
 }
@@ -136,13 +146,17 @@ func save(r result, dir, lang string) error {
 		return err
 	}
 	files := map[string][]byte{"evidence.json": j}
+	if r.Extended != nil {
+		files["timeline.csv"] = r.Extended.timeline()
+		files["source-hashes.txt"] = r.Extended.hashes()
+	}
 	var sums strings.Builder
 	for _, l := range []string{"en", "es"} {
 		if lang == "both" || lang == l {
 			files["report-"+l+".md"] = []byte(r.report(l))
 		}
 	}
-	for _, name := range []string{"evidence.json", "report-en.md", "report-es.md", "SHA256SUMS"} {
+	for _, name := range []string{"evidence.json", "report-en.md", "report-es.md", "timeline.csv", "source-hashes.txt", "SHA256SUMS"} {
 		if name == "SHA256SUMS" {
 			files[name] = []byte(sums.String())
 		}
@@ -173,12 +187,45 @@ func main() {
 	}
 	out := flag.String("out", filepath.Join(home, "scan-report"), "Parent folder / Carpeta de destino")
 	lang := flag.String("lang", "both", "en | es | both")
+	deep := flag.Bool("deep", false, "Local cache, telemetry and indicators / Caché, telemetría e indicadores")
+	observe := flag.Int("observe", 0, "Passive sampling seconds (1-900) / Segundos de observación pasiva")
+	browsers := flag.Bool("browsers", false, "Also inspect Chromium cache metadata / Incluir cachés Chromium")
+	repos := flag.String("repos", "", "Optional project parent directory / Carpeta de proyectos opcional")
+	version := flag.Bool("version", false, "Scanner version / Versión")
 	flag.Parse()
+	if *version {
+		fmt.Println(release)
+		return
+	}
+	if *observe < 0 || *observe > 900 || (!*deep && (*observe != 0 || *browsers || *repos != "")) {
+		flag.Usage()
+		os.Exit(2)
+	}
 	if (*lang != "both" && *lang != "en" && *lang != "es") || flag.NArg() != 0 {
 		flag.Usage()
 		os.Exit(2)
 	}
 	r := scan(home)
+	if *deep {
+		fmt.Fprintln(os.Stderr, "Extended local review / Revisión local ampliada…")
+		d := newDetail()
+		local, roam := os.Getenv("LOCALAPPDATA"), os.Getenv("APPDATA")
+		mac := runtime.GOOS == "darwin"
+		d.desktop(home, local, roam, mac)
+		d.indicators(home, local, roam, *repos)
+		if *browsers {
+			d.browsers(home, local, mac)
+		}
+		if *observe > 0 {
+			fmt.Fprintf(os.Stderr, "TCP · %d s\n", *observe)
+		}
+		d.system(*observe)
+		d.finish()
+		for _, n := range d.Gaps {
+			r.Skipped += n
+		}
+		r.Extended = d
+	}
 	if os.MkdirAll(*out, 0700) != nil {
 		fmt.Fprintln(os.Stderr, "Output unavailable / Destino no disponible")
 		os.Exit(1)

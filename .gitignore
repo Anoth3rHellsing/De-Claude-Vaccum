@@ -6,5 +6,7 @@
 **/report-es.md
 **/evidence.json
 **/SHA256SUMS
+**/timeline.csv
+**/source-hashes.txt
 /scanner/scanner.exe
 /scanner/scanner

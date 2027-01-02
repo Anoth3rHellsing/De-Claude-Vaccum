@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-const release = "1.1.0"
+const release = "1.2.0"
 
 var validVersion = regexp.MustCompile(`^\d{1,6}\.\d{1,6}\.\d{1,6}(\.\d{1,6})?$`)
 
@@ -45,6 +45,7 @@ type artifact struct {
 	Markers                   map[string]int
 }
 type result struct {
+	Extended                          *detail
 	Tool, Platform, UTC               string
 	Bundles                           []bundle
 	Roots, Files, CacheFiles, Skipped int
@@ -102,7 +103,9 @@ func (r *result) packages(root string) {
 	for _, d := range ds {
 		n := strings.ToLower(d.Name())
 		if strings.HasPrefix(n, "anthropicpbc.claude_") || strings.HasPrefix(n, "claude_") {
-			r.metadata(filepath.Join(root, d.Name()))
+			for _, sub := range []string{"LocalCache/Roaming/Claude", "LocalCache/Local/Claude", "LocalCache/Local/Claude-Data"} {
+				r.metadata(filepath.Join(root, d.Name(), sub))
+			}
 		}
 	}
 }
@@ -166,7 +169,7 @@ func packed(data []byte) (*artifact, error) {
 }
 func digest(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
 
-var markers = []string{"umber-finch", "device_check_token", "cai_glistening_summit", "siftCdnHost", "siftBeaconKey", "s-cdn.anthropic.com"}
+var markers = []string{"umber-finch", "device_check_token", "cai_glistening_summit", "siftCdnHost", "siftBeaconKey", "s-cdn.anthropic.com", "browser_report", "SendBrowserReport", "event_logging/v2/batch", "sift_browser_script_kill_switch", "sentry.io", "datadog", "statsig", "intercom.io", "doubleclick.net", "googleadservices.com", "segment.io"}
 
 func (r *result) inspect(dir, source, version string, required bool) {
 	st, e := os.Lstat(dir)
@@ -178,7 +181,7 @@ func (r *result) inspect(dir, source, version string, required bool) {
 		}
 		return
 	}
-	if !st.IsDir() || st.Mode()&os.ModeSymlink != 0 {
+	if !st.IsDir() || st.Mode()&os.ModeSymlink != 0 || (source != "MSIX" && !direct(dir)) {
 		r.Skipped++
 		return
 	}
@@ -188,6 +191,27 @@ func (r *result) inspect(dir, source, version string, required bool) {
 	}
 	b.Listed = known.MatchString(b.Version)
 	for _, name := range []string{"app.asar", "ion-dist.asar", "umber-finch.bin", "app.asar.unpacked/resources/umber-finch.bin"} {
+		// WindowsApps parents can be non-enumerable even for a readable signed package.
+		// Check the package-relative path instead of resolving protected ancestors.
+		if source == "MSIX" && strings.HasPrefix(name, "app.asar.unpacked/") {
+			safe := true
+			for _, part := range []string{"app.asar.unpacked", "app.asar.unpacked/resources"} {
+				st, err := os.Lstat(filepath.Join(dir, part))
+				if err != nil {
+					r.issue(err)
+					safe = false
+					break
+				}
+				if !st.IsDir() || st.Mode()&os.ModeSymlink != 0 {
+					r.Skipped++
+					safe = false
+					break
+				}
+			}
+			if !safe {
+				continue
+			}
+		}
 		path := filepath.Join(dir, name)
 		info, err := os.Lstat(path)
 		if err != nil {
@@ -199,7 +223,7 @@ func (r *result) inspect(dir, source, version string, required bool) {
 			continue
 		}
 		const limit = 512 << 20
-		if !info.Mode().IsRegular() || info.Size() > limit || info.Size() == 0 {
+		if !info.Mode().IsRegular() || (source != "MSIX" && !direct(path)) || info.Size() > limit || info.Size() == 0 {
 			r.Skipped++
 			continue
 		}
