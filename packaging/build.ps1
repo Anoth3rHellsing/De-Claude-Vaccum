@@ -1,0 +1,27 @@
+# Run from a fresh PowerShell process on Windows with Go on PATH.
+param([string]$OutDir = (Join-Path $PSScriptRoot '..\dist'))
+$ErrorActionPreference='Stop'
+$env:CGO_ENABLED='0'
+$env:GOTOOLCHAIN='local'
+$env:GOPROXY='off'
+$dest=[IO.Directory]::CreateDirectory($OutDir).FullName
+Set-Location (Join-Path $PSScriptRoot '..\scanner')
+go test -count=1 ./...
+if ($LASTEXITCODE) { throw 'tests failed' }
+go vet ./...
+if ($LASTEXITCODE) { throw 'vet failed' }
+$sums = foreach ($os in 'windows','darwin') {
+  foreach ($arch in 'amd64','arm64') {
+    $env:GOOS=$os
+    $env:GOARCH=$arch
+    $name = "DeClaudeVaccum-Scan-$os-$arch"
+    if ($os -eq 'windows') { $name += '.exe' }
+    $file=Join-Path $dest $name
+    if (Test-Path -LiteralPath $file) { throw "Output exists: $name" }
+    go build -trimpath -buildvcs=false -ldflags '-s -w -buildid=' -o $file .
+    if ($LASTEXITCODE) { throw "build failed: $name" }
+    "$((Get-FileHash $file).Hash.ToLowerInvariant())  $name"
+  }
+}
+$sums | Out-File (Join-Path $dest 'SHA256SUMS') -Encoding ascii -NoClobber
+$sums

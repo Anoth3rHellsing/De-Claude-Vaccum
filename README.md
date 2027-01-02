@@ -1,5 +1,23 @@
 # De-Claude-Vaccum
 
+## Read-only reports · Informes de solo lectura
+
+**[Download v1.1.0 / Descargar v1.1.0](https://github.com/Anoth3rHellsing/De-Claude-Vaccum/releases/tag/v1.1.0)** · [Evidence, builds and US custody guide / Evidencia, compilación y custodia en EE. UU.](docs/evidence.md)
+
+Windows and macOS, Intel/AMD x64 and ARM64. The standalone scanner writes English and Spanish Markdown reports, JSON and SHA-256 checksums locally. It checks installed bundles and profile metadata without reading cache contents or changing Claude. Use -lang en, -lang es or -lang both. Keep reports private. Presence alone does not show execution or disclosure.
+
+Windows y macOS, x64 y ARM64. El ejecutable genera en local informes Markdown en español e inglés, JSON y huellas SHA-256. Revisa los archivos instalados y metadatos del perfil sin leer contenidos de caché ni cambiar Claude. Mantén los informes en privado. La presencia de un componente no acredita ejecución ni envío.
+
+### v1.1.0
+
+- Normalize MSIX version suffixes, find resources via InstallLocation and detect embedded Umber Finch inside app.asar.
+- Recognize both AnthropicPBC.Claude_* and Claude_* data directories, including partition caches.
+- New native collector with bounded archive inspection and explicit incomplete results. No automated cleanup or upload. [Regression tests](scanner/scan_test.go) · [Windows tests](tests/windows.ps1).
+
+## Legacy scripts · Scripts clásicos
+
+These separate utilities can access cache contents and settings and offer modes that modify the system. For evidence collection use the standalone release above. / Estas utilidades pueden acceder a cachés y ajustes y tienen modos que modifican el equipo. Para recoger evidencia usa el ejecutable anterior.
+
 A detection, blocking and cleanup toolkit for the components Anthropic shipped or integrated in Claude that collect device or user data (Umber Finch, Glistening Summit, Sift and telemetry), plus known malware that impersonates Claude or abuses Claude Code. The repository also documents the incidents and the evidence behind them.
 
 The scripts scan without changing anything by default. Blocking is a separate mode and can be reversed with unblock. The scripts do not delete malware; use the removal guidance in the docs for cleanup.
@@ -91,7 +109,7 @@ These contain only the default domains. See [docs/blocklist-domains.md](docs/blo
 
 ## Caveats
 
-- The PowerShell script passed syntax checks and tests with PowerShell on Linux. It has not been tested on a real Windows PC.
+- Windows detection helpers were tested with synthetic fixtures on Windows PowerShell and PowerShell 7. The standalone Windows x64 scanner was also run on Windows.
 - A hosts file blocks exact names only, not subdomains. DNS blockers such as Pi-hole or AdGuard can block a domain and its subdomains.
 - Hosts blocking does not apply to apps that use DNS-over-HTTPS (DoH) or their own resolver.
 - Blocking Sift may trip sign-in, sign-up or payment fraud checks. You may need to pause the block briefly.

@@ -62,6 +62,7 @@ function Compare-Ver([string]$a, [string]$b) {
 }
 
 function Get-VersionClass([string]$v) {
+  if ($v -match '^(\d+\.\d+\.\d+)\.0$') { $v = $Matches[1] }
   if ($v -match '^19\.28495\.' -or $v -match '^19\.39161\.[0-7]$' -or $v -match '^19\.56994\.' -or $v -match '^20\.3155\.[01]$') {
     return 'known to ship Umber Finch (Enjoy version table / Anthropic help page)'
   }
@@ -147,6 +148,44 @@ function Set-ClaudeCodeOptOut {
   Write-Ok "wrote telemetry opt-out to $f"
 }
 
+# Only parse the ASAR index. The standalone scanner also verifies the payload hash.
+function Get-PackedFinch([string]$path) {
+  $br = $null
+  try {
+    $br = [IO.BinaryReader]::new([IO.File]::OpenRead($path))
+    if ($br.ReadUInt32() -ne 4) { return 'unknown' }
+    $start = 8L + $br.ReadUInt32()
+    if ($br.ReadUInt32() + 12L -ne $start) { return 'unknown' }
+    $n = $br.ReadUInt32()
+    if ($n -gt 32MB -or $n + 16L -gt $start -or $start -gt $br.BaseStream.Length) { return 'unknown' }
+    $header = [Text.Encoding]::UTF8.GetString($br.ReadBytes($n)) | ConvertFrom-Json -ErrorAction Stop
+    if (-not $header.files) { return 'unknown' }
+    foreach ($item in @($header.files.resources.files.'umber-finch.bin', $header.files.'umber-finch.bin')) {
+      if ($null -eq $item) { continue }
+      if ($item.unpacked) { return 'unpacked entry' }
+      if ($item.offset -notmatch '^\d+$' -or [long]$item.size -le 0 -or
+          [long]$item.offset -gt ($br.BaseStream.Length - $start - [long]$item.size)) { return 'unknown' }
+      return 'present'
+    }
+    return 'no matching entry at standard paths'
+  } catch { return 'unknown' }
+  finally { if ($br) { $br.Dispose() } }
+}
+
+function Get-ClaudePackageData {
+  Get-ChildItem -LiteralPath "$env:LOCALAPPDATA\Packages" -Directory -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -match '^(AnthropicPBC\.)?Claude_' }
+}
+
+function Find-PackageResources($package) {
+  if ($package.InstallLocation) {
+    foreach ($sub in @('app\resources','resources')) {
+      $dir = Join-Path $package.InstallLocation $sub
+      if (Test-Path -LiteralPath (Join-Path $dir 'app.asar') -PathType Leaf) { return $dir }
+    }
+  }
+}
+
 function Invoke-Scan {
   Write-Host "claude-privacy-tool $Version - read-only scan ($(Get-Date -Format 'yyyy-MM-dd HH:mm')) on Windows"
 
@@ -167,8 +206,11 @@ function Invoke-Scan {
   }
   $ver = $null
   $pkg = $null
-  if (Get-Command Get-AppxPackage -ErrorAction SilentlyContinue) { $pkg = Get-AppxPackage -Name '*Claude*' -ErrorAction SilentlyContinue | Select-Object -First 1 }
-  if ($pkg) { $ver = $pkg.Version; Write-Info "MSIX package: $($pkg.Name) $($pkg.Version)" }
+  if (Get-Command Get-AppxPackage -ErrorAction SilentlyContinue) { $pkg = Get-AppxPackage -Name '*Claude*' -ErrorAction SilentlyContinue | Where-Object { $_.Name -in 'AnthropicPBC.Claude','Claude' } | Select-Object -First 1 }
+  if ($pkg) {
+    $res = Find-PackageResources $pkg
+    if (-not $res) { Write-Warn2 'MSIX resources unavailable. Coverage incomplete.' }
+    $ver = $pkg.Version; Write-Info "MSIX package: $($pkg.Name) $($pkg.Version)" }
   if (-not $ver) {
     $un = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
       Where-Object { $_.DisplayName -eq 'Claude' } | Select-Object -First 1
@@ -182,7 +224,11 @@ function Invoke-Scan {
     if ($res) {
       if (Test-Path -LiteralPath (Join-Path $res 'umber-finch.bin')) {
         Write-Warn2 'resources\umber-finch.bin is present (Anthropic: the file alone does not prove the check ran).'
-      } else { Write-Ok 'resources\umber-finch.bin not present.' }
+      } else { Write-Info 'No loose resources\umber-finch.bin located. Checking archive separately.' }
+      $packed = Get-PackedFinch (Join-Path $res 'app.asar')
+      if ($packed -eq 'unknown') { Write-Warn2 'app.asar inspection incomplete' }
+      elseif ($packed -eq 'present') { Write-Warn2 'app.asar contains umber-finch.bin (does not establish execution)' }
+      else { Write-Info "app.asar umber-finch.bin: $packed" }
       Write-Info "app.asar references to umber-finch: $(Get-RefCount (Join-Path $res 'app.asar') 'umber-finch')"
       Write-Info "ion-dist.asar references to cai_glistening_summit (Glistening Summit): $(Get-RefCount (Join-Path $res 'ion-dist.asar') 'cai_glistening_summit')"
       Write-Info "ion-dist.asar references to siftCdnHost (Sift config): $(Get-RefCount (Join-Path $res 'ion-dist.asar') 'siftCdnHost')"
@@ -210,16 +256,16 @@ function Invoke-Scan {
 
   Write-Hdr 'Umber Finch state files'
   $dirs = @("$env:APPDATA\Claude", "$env:LOCALAPPDATA\Claude-Data", "$env:LOCALAPPDATA\Claude")
-  if ($pkg) { $dirs += (Join-Path $pkg.InstallLocation '') }
-  $pkgData = Get-ChildItem -Path "$env:LOCALAPPDATA\Packages" -Directory -Filter 'Claude_*' -ErrorAction SilentlyContinue
-  foreach ($p in $pkgData) { $dirs += (Join-Path $p.FullName 'LocalCache\Roaming\Claude'); $dirs += (Join-Path $p.FullName 'LocalCache\Local\Claude-Data') }
+
+  $pkgData = Get-ClaudePackageData
+  foreach ($p in $pkgData) { $dirs += $p.FullName }
   $found = $false
   foreach ($d in $dirs) {
     if ($d -and (Test-Path -LiteralPath $d)) {
-      Get-ChildItem -LiteralPath $d -Filter 'umber-finch*' -ErrorAction SilentlyContinue | ForEach-Object { $found = $true; Write-Warn2 "found $($_.FullName)" }
+      Get-ChildItem -LiteralPath $d -File -Force -Recurse -Filter 'umber-finch*' -ErrorAction Continue | ForEach-Object { $found = $true; Write-Warn2 "found $($_.FullName)" }
     }
   }
-  if (-not $found) { Write-Ok 'no umber-finch* state files found.' }
+  if (-not $found) { Write-Info 'No umber-finch* state files observed in accessible paths. Prior activity unknown.' }
 
   Write-Hdr 'Sift traces in caches'
   $found = $false
@@ -230,7 +276,7 @@ function Invoke-Scan {
       if ($m) { $found = $true; Write-Warn2 "Sift host strings found in cache: $c" }
     }
   }
-  if (-not $found) { Write-Ok 'no Sift host strings found in Claude/Chrome caches (or caches absent).' }
+  if (-not $found) { Write-Info 'No Sift match observed. Caches may be missing or unreadable.' }
 
   Write-Hdr 'Claude Code telemetry settings'
   foreach ($v in @('DISABLE_TELEMETRY', 'DISABLE_ERROR_REPORTING', 'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', 'DO_NOT_TRACK')) {
@@ -326,7 +372,7 @@ function Get-ClaudeDesktopCaches {
     $roots.Add((Join-Path $env:LOCALAPPDATA 'Claude-Data'))
     $packages = Join-Path $env:LOCALAPPDATA 'Packages'
     if (Test-Path -LiteralPath $packages) {
-      $ps = Get-ChildItem -LiteralPath $packages -Directory -Filter 'Claude_*' -ErrorAction SilentlyContinue
+      $ps = Get-ClaudePackageData
       foreach ($p in $ps) {
         foreach ($sub in @('LocalCache\Roaming\Claude', 'LocalCache\Local\Claude-Data')) {
           $r = $p.FullName

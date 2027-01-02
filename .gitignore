@@ -1,0 +1,10 @@
+/dist/
+/private-reports/
+/informes-privados/
+/scan-report/
+**/report-en.md
+**/report-es.md
+**/evidence.json
+**/SHA256SUMS
+/scanner/scanner.exe
+/scanner/scanner
